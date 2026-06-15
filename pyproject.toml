@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fishman_shared"
-version = "0.1.0"
+version = "0.2.0"
 description = "Shared modules for fishmancpa dashboards (web + MisrotMemumanot)"
 requires-python = ">=3.11"
 dependencies = [
@@ -12,5 +12,9 @@ dependencies = [
     "pandas",
 ]
 
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
 [tool.setuptools.packages.find]
 include = ["fishman_shared*"]
+exclude = ["tests*"]
