@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fishman_shared"
+version = "0.1.0"
+description = "Shared modules for fishmancpa dashboards (web + MisrotMemumanot)"
+requires-python = ">=3.11"
+dependencies = [
+    "bcrypt",
+    "pandas",
+]
+
+[tool.setuptools.packages.find]
+include = ["fishman_shared*"]
