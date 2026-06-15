@@ -56,6 +56,33 @@ def register_hebrew_font() -> str:
     return "Helvetica"
 
 
+def excel_header_style() -> dict:
+    """מחזיר dict עם font + fill לסגנון כותרת Excel סטנדרטי.
+
+    Returns:
+        {"font": Font(...), "fill": PatternFill(...)} — דשבורד style.
+
+    שימוש:
+        from openpyxl.styles import Font, PatternFill
+        style = excel_header_style()
+        cell.font = style["font"]
+        cell.fill = style["fill"]
+    """
+    from openpyxl.styles import Font, PatternFill
+    return {
+        "font": Font(bold=True, color="FFFFFF", size=11),
+        "fill": PatternFill("solid", fgColor="1F3A68"),  # COLORS["navy"]
+    }
+
+
+def excel_subtotal_style() -> dict:
+    """מחזיר dict עם fill לסגנון שורת sub-total (תכלת)."""
+    from openpyxl.styles import PatternFill
+    return {
+        "fill": PatternFill("solid", fgColor="E8EEF7"),  # COLORS["subhead_bg"]
+    }
+
+
 def bidi(text) -> str:
     """RTL fix לעברית — אלגוריתם bidi מלא (מטפל נכון בסוגריים ובמספרים).
 
