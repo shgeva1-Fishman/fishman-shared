@@ -127,6 +127,39 @@ def _matrix_col_start(sel_hishov: pd.Timestamp) -> pd.Timestamp:
     return pd.Timestamp(year=sept_year, month=9, day=1)
 
 
+def smart_multiselect(label: str, options: list, key: str,
+                      placeholder: str = "(הכל) — או בחר אחד או יותר",
+                      empty_caption: str = "אין ערכים") -> list:
+    """multiselect חכם — מציג widget רק אם יש 2+ ערכים.
+
+    • 0 ערכים → caption "<label> _(אין ערכים)_", מחזיר [].
+    • 1 ערך   → caption "<label> <value>", מחזיר [value] (auto-selected).
+    • 2+ ערכים → multiselect רגיל. מחזיר רשימת הנבחרים (ריק = הכל).
+
+    מבטל את הסבך של "No results" כש-Streamlit מסנן את הערך היחיד שכבר נבחר.
+
+    Args:
+        label: תווית. ":" בסוף יוסר לצורך הקפצן.
+        options: רשימת ערכים זמינים.
+        key: session_state key.
+        placeholder: טקסט לתצוגה כשאין בחירה.
+        empty_caption: טקסט להצגה כשאין ערכים בכלל.
+
+    Returns:
+        list של ערכים נבחרים (ריק → "הכל" בלוגיקת ה-caller).
+    """
+    import streamlit as st
+    clean_label = label.rstrip(":").rstrip()
+    if not options:
+        st.caption(f"**{clean_label}:** _{empty_caption}_")
+        return []
+    if len(options) == 1:
+        st.caption(f"**{clean_label}:** {options[0]}")
+        return list(options)
+    return st.multiselect(label, options, default=[], key=key,
+                          placeholder=placeholder)
+
+
 def add_total_row(df: pd.DataFrame, sum_cols: list[str] | None = None,
                   mean_cols: list[str] | None = None,
                   label_col: str | None = None,
