@@ -125,3 +125,49 @@ def _matrix_col_start(sel_hishov: pd.Timestamp) -> pd.Timestamp:
     # ברירת מחדל: ספטמבר של שנת הלימודים
     sept_year = sel_hishov.year - (1 if sel_hishov.month < 9 else 0)
     return pd.Timestamp(year=sept_year, month=9, day=1)
+
+
+def add_total_row(df: pd.DataFrame, sum_cols: list[str] | None = None,
+                  mean_cols: list[str] | None = None,
+                  label_col: str | None = None,
+                  label: str = "סה\"כ") -> pd.DataFrame:
+    """מוסיף שורת סיכום בתחתית DataFrame.
+
+    Args:
+        df: ה-DataFrame המקורי.
+        sum_cols: רשימת עמודות לסכום (אם None — כל העמודות הנומריות).
+        mean_cols: רשימת עמודות לממוצע (לדוגמה: "עלות" — לוקח ממוצע ולא סכום).
+        label_col: שם העמודה שבה לשים את התווית "סה\"כ"
+                   (אם None — העמודה הראשונה ב-df).
+        label: הטקסט בתא ה-label (ברירת מחדל: "סה\"כ").
+
+    Returns:
+        DataFrame עם שורת סיכום מוספת בסוף. ה-df המקורי לא משתנה.
+
+    Example:
+        >>> agg = df.groupby("נושא").agg(...)
+        >>> display = add_total_row(agg, sum_cols=["ילדים", "הפרש"],
+        ...                         mean_cols=["עלות"], label_col="נושא")
+    """
+    if df.empty:
+        return df.copy()
+
+    sum_cols = sum_cols or []
+    mean_cols = mean_cols or []
+    if label_col is None:
+        label_col = df.columns[0]
+
+    total_dict: dict = {label_col: label}
+    for col in df.columns:
+        if col == label_col:
+            continue
+        if col in sum_cols:
+            total_dict[col] = df[col].sum()
+        elif col in mean_cols:
+            total_dict[col] = df[col].mean()
+        else:
+            # עמודה לא מנותחת — השאר ריק (NaN)
+            total_dict[col] = None
+
+    total_row = pd.DataFrame([total_dict], columns=df.columns)
+    return pd.concat([df, total_row], ignore_index=True)
