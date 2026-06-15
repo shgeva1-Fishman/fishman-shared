@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-import nativ_data
+from . import nativ_data
 
 # שמור לתאימות לאחור — נתיב הקובץ עם הרשימה (במקום קובץ Excel חיצוני)
 NATIV_FILE = nativ_data._THIS_FILE
