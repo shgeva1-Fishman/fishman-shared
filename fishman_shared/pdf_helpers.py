@@ -24,6 +24,38 @@ def logo_bytes() -> bytes:
         return b""
 
 
+def register_hebrew_font() -> str:
+    """רושם פונט עברי ל-ReportLab. מחזיר את שם הפונט לשימוש.
+
+    מחזיר "ArialHeb" אם הצליח לרשום, אחרת "Helvetica" כ-fallback.
+    הפונט נרשם פעם אחת (idempotent — ReportLab מתעלם מקריאה כפולה).
+
+    שימוש:
+        font_name = register_hebrew_font()
+        style = ParagraphStyle("title", fontName=font_name, fontSize=11)
+    """
+    import os
+    try:
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+    except ImportError:
+        return "Helvetica"
+
+    candidates = [
+        r"C:\Windows\Fonts\arial.ttf",
+        r"C:\Windows\Fonts\ARIAL.TTF",
+        r"C:\Windows\Fonts\david.ttf",
+    ]
+    for p in candidates:
+        if os.path.exists(p):
+            try:
+                pdfmetrics.registerFont(TTFont("ArialHeb", p))
+                return "ArialHeb"
+            except Exception:
+                continue
+    return "Helvetica"
+
+
 def bidi(text) -> str:
     """RTL fix לעברית — אלגוריתם bidi מלא (מטפל נכון בסוגריים ובמספרים).
 
